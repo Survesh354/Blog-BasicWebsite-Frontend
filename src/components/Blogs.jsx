@@ -3,7 +3,23 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from "axios"
 import Footer from './common/Footer';
+import { onAuthStateChanged } from "firebase/auth";
+import auth from "../config/firebase";
 function Blogs() {
+
+    const [isAdmin, setIsAdmin] = useState(false);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (user && user.uid === "SJwe8Sb6zwQDWn0tE6HFNW2Sc682") {
+                setIsAdmin(true);
+            } else {
+                setIsAdmin(false);
+            }
+        });
+
+        return () => unsubscribe();
+    }, []);
 
     const [blogs, setBlogs] = useState([]);
 
@@ -71,29 +87,31 @@ function Blogs() {
             <h2 className="text-center text-5xl font-bold mb-14">Latest  <span className='text-orange-400'>Blogs</span> 📚</h2>
 
             {/* Blog creation form */}
-            <div className="blog-creation-form mb-8" style={{ width: "80%", margin: "auto" }}>
-                <form onSubmit={handleNewBlogSubmit} className="flex flex-col gap-4">
-                    <input
-                        type="text"
-                        placeholder="Blog Title"
-                        value={newTitle}
-                        onChange={(e) => setNewTitle(e.target.value)}
-                        className="p-2 border rounded"
-                        required
-                    />
-                    <textarea
-                        placeholder="Blog Content"
-                        value={newContent}
-                        onChange={(e) => setNewContent(e.target.value)}
-                        className="p-2 border rounded"
-                        rows="4"
-                        required
-                    />
-                    <button type="submit" className="bg-orange-400 text-white p-2 rounded hover:bg-orange-600">
-                        Add Blog
-                    </button>
-                </form>
-            </div>
+            {isAdmin && (
+                <div className="blog-creation-form mb-8" style={{ width: "80%", margin: "auto" }}>
+                    <form onSubmit={handleNewBlogSubmit} className="flex flex-col gap-4">
+                        <input
+                            type="text"
+                            placeholder="Blog Title"
+                            value={newTitle}
+                            onChange={(e) => setNewTitle(e.target.value)}
+                            className="p-2 border rounded"
+                            required
+                        />
+                        <textarea
+                            placeholder="Blog Content"
+                            value={newContent}
+                            onChange={(e) => setNewContent(e.target.value)}
+                            className="p-2 border rounded"
+                            rows="4"
+                            required
+                        />
+                        <button type="submit" className="bg-orange-400 text-white p-2 rounded hover:bg-orange-600">
+                            Add Blog
+                        </button>
+                    </form>
+                </div>
+            )}
 
             <div className="blogs-container grid grid-cols-1 md:grid-cols-2 gap-6 container mx-auto px-4">
                 {blogs.map((blog) => (
@@ -107,7 +125,7 @@ function Blogs() {
                 ))}
             </div>
 
-            <Footer/>
+            <Footer />
         </div>
     );
 }

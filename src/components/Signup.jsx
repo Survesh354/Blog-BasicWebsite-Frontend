@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import auth from '../config/firebase'; // Import the auth instance from your Firebase configuration
 
 function Signup() {
     const [email, setEmail] = useState('');
@@ -16,6 +18,21 @@ function Signup() {
             setError('Passwords do not match');
             return;
         }
+
+        createUserWithEmailAndPassword(auth, email, password)
+            .then((userCredential) => {
+                // User registration successful - you can access the user with userCredential.user
+                console.log('User registered:', userCredential.user);   
+                // After registration, redirect to the login page
+                navigate('/login'); // Replace '/login' with your login page route
+            })
+            .catch((error) => {
+                // Handle registration errors
+                setError(error.message);
+            }); 
+
+
+
 
         // Simulate user registration process
         console.log('User registered:', { email, password });
